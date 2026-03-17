@@ -1,0 +1,12 @@
+# Django Framework
+Django>=4.2.0,<5.0
+
+# MySQL Database
+mysqlclient>=2.1.0
+
+# Additional dependencies for production
+python-decouple>=3.8  # For environment variables
+gunicorn>=21.2.0      # WSGI server for production
+
+# Development dependencies
+django-debug-toolbar>=4.2.0  # For development debugging
