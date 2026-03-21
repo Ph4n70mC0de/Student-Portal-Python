@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Grades - Student Portal{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card shadow">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">
+                    <i class="fas fa-chart-bar me-2"></i>Academic Grades
+                </h4>
+                <span class="badge bg-primary">{{ total_courses }} courses</span>
+            </div>
+            <div class="card-body">
+                {% if grades_by_course %}
+                    {% for course_name, grades in grades_by_course.items %}
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">{{ course_name }}</h5>
+                            <small class="text-muted">Average: {{ course_averages|lookup:course_name }}%</small>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Assignment</th>
+                                            <th>Type</th>
+                                            <th>Score</th>
+                                            <th>Total Points</th>
+                                            <th>Percentage</th>
+                                            <th>Letter Grade</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for grade in grades %}
+                                        <tr>
+                                            <td>{{ grade.assignment_name }}</td>
+                                            <td>
+                                                <span class="badge bg-secondary">{{ grade.grade_type.value|title }}</span>
+                                            </td>
+                                            <td>{{ grade.score }}</td>
+                                            <td>{{ grade.total_points }}</td>
+                                            <td>{{ grade.percentage|floatformat:1 }}%</td>
+                                            <td>
+                                                <span class="badge bg-{{ grade.letter_grade|lower == 'a' and 'success' or grade.letter_grade|lower == 'b' and 'primary' or grade.letter_grade|lower == 'c' and 'warning' or 'danger' }}">
+                                                    {{ grade.letter_grade }}
+                                                </span>
+                                            </td>
+                                            <td>{{ grade.date_assigned|date:"M j, Y" }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center">
+                        <p class="text-muted">No grades available yet.</p>
+                        <p class="text-muted">Grades will appear here once your instructors enter them.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Add some JavaScript for better user experience
+document.addEventListener('DOMContentLoaded', function() {
+    // Add hover effects to table rows
+    const tableRows = document.querySelectorAll('tbody tr');
+    tableRows.forEach(row => {
+        row.addEventListener('mouseenter', function() {
+            this.style.backgroundColor = '#f8f9fa';
+        });
+        row.addEventListener('mouseleave', function() {
+            this.style.backgroundColor = '';
+        });
+    });
+});
+</script>
+{% endblock %}

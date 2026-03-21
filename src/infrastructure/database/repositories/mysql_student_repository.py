@@ -1,13 +1,13 @@
 from typing import List, Optional
 from datetime import datetime
-from ...models.student_model import StudentModel
-from ....domain.entities.student import Student
-from ....domain.repositories.student_repository import StudentRepository
+from src.infrastructure.database.models.student_model import StudentModel
+from src.domain.entities.student import Student
+from src.domain.repositories.student_repository import StudentRepository
 
 
 class MySQLStudentRepository(StudentRepository):
     """MySQL implementation of StudentRepository."""
-    
+
     def save(self, student: Student) -> None:
         """Save a student to the database."""
         student_model, created = StudentModel.objects.get_or_create(
@@ -26,7 +26,7 @@ class MySQLStudentRepository(StudentRepository):
                 'is_active': student.is_active,
             }
         )
-        
+
         if not created:
             # Update existing record
             student_model.email = student.email
@@ -41,7 +41,7 @@ class MySQLStudentRepository(StudentRepository):
             student_model.total_credits = student.total_credits
             student_model.is_active = student.is_active
             student_model.save()
-    
+
     def find_by_id(self, student_id: str) -> Optional[Student]:
         """Find a student by their ID."""
         try:
@@ -49,7 +49,7 @@ class MySQLStudentRepository(StudentRepository):
             return self._map_to_entity(student_model)
         except StudentModel.DoesNotExist:
             return None
-    
+
     def find_by_email(self, email: str) -> Optional[Student]:
         """Find a student by their email."""
         try:
@@ -57,12 +57,12 @@ class MySQLStudentRepository(StudentRepository):
             return self._map_to_entity(student_model)
         except StudentModel.DoesNotExist:
             return None
-    
+
     def find_all(self) -> List[Student]:
         """Find all students."""
         student_models = StudentModel.objects.all()
         return [self._map_to_entity(model) for model in student_models]
-    
+
     def delete(self, student_id: str) -> bool:
         """Delete a student by their ID."""
         try:
@@ -71,7 +71,7 @@ class MySQLStudentRepository(StudentRepository):
             return True
         except StudentModel.DoesNotExist:
             return False
-    
+
     def update_gpa(self, student_id: str, gpa: float) -> bool:
         """Update a student's GPA."""
         try:
@@ -81,7 +81,7 @@ class MySQLStudentRepository(StudentRepository):
             return True
         except StudentModel.DoesNotExist:
             return False
-    
+
     def enroll_in_course(self, student_id: str, course_id: str) -> bool:
         """Enroll a student in a course."""
         try:
@@ -93,7 +93,7 @@ class MySQLStudentRepository(StudentRepository):
             return False
         except StudentModel.DoesNotExist:
             return False
-    
+
     def drop_course(self, student_id: str, course_id: str) -> bool:
         """Drop a course for a student."""
         try:
@@ -105,7 +105,7 @@ class MySQLStudentRepository(StudentRepository):
             return False
         except StudentModel.DoesNotExist:
             return False
-    
+
     def _map_to_entity(self, student_model: StudentModel) -> Student:
         """Map Django model to domain entity."""
         student = Student(
@@ -119,12 +119,12 @@ class MySQLStudentRepository(StudentRepository):
             grade_level=student_model.grade_level,
             is_active=student_model.is_active
         )
-        
+
         # Set private attributes directly to preserve state
         student._courses = student_model.courses
         student._gpa = float(student_model.gpa) if student_model.gpa else None
         student._total_credits = student_model.total_credits
         student._created_at = student_model.created_at
         student._updated_at = student_model.updated_at
-        
+
         return student

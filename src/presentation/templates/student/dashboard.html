@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Student Portal{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-tachometer-alt me-2"></i>Welcome, {{ student.first_name }}!
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="card bg-primary text-white">
+                            <div class="card-body text-center">
+                                <h5>{{ course_count }}</h5>
+                                <p class="mb-0">Enrolled Courses</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-success text-white">
+                            <div class="card-body text-center">
+                                <h5>{{ total_credits }}</h5>
+                                <p class="mb-0">Total Credits</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-info text-white">
+                            <div class="card-body text-center">
+                                <h5>{{ gpa|default:"0.00" }}</h5>
+                                <p class="mb-0">GPA</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow">
+            <div class="card-header">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'student_portal:courses' %}" class="btn btn-primary">
+                        <i class="fas fa-book me-2"></i>View Courses
+                    </a>
+                    <a href="{% url 'student_portal:grades' %}" class="btn btn-success">
+                        <i class="fas fa-chart-bar me-2"></i>View Grades
+                    </a>
+                    <a href="{% url 'student_portal:profile' %}" class="btn btn-secondary">
+                        <i class="fas fa-user me-2"></i>Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-book me-2"></i>Enrolled Courses
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if enrolled_courses %}
+                    {% for course in enrolled_courses %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <strong>{{ course.title }}</strong>
+                            <br><small class="text-muted">{{ course.course_code }} • {{ course.instructor }}</small>
+                        </div>
+                        <a href="{% url 'student_portal:course_detail' course.course_id %}" class="btn btn-sm btn-outline-primary">
+                            View
+                        </a>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">You are not enrolled in any courses yet.</p>
+                    <a href="{% url 'student_portal:courses' %}" class="btn btn-primary">Browse Courses</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-bar me-2"></i>Recent Grades
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if recent_grades %}
+                    {% for grade in recent_grades %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <strong>{{ grade.assignment_name }}</strong>
+                            <br><small class="text-muted">{{ grade.course_id }} • {{ grade.grade_type.value|title }}</small>
+                        </div>
+                        <span class="badge bg-{{ grade.letter_grade|lower == 'a' and 'success' or grade.letter_grade|lower == 'b' and 'primary' or grade.letter_grade|lower == 'c' and 'warning' or 'danger' }}">
+                            {{ grade.letter_grade }} ({{ grade.percentage|floatformat:1 }}%)
+                        </span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No recent grades available.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
